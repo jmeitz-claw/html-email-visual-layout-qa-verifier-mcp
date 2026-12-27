@@ -1,0 +1,333 @@
+{
+  "name": "HTML Email & Newsletter Rendering QA Checker",
+  "description": "Checks one HTML email or .eml newsletter for rendering and pre-send problems: Gmail clipping risk, horizontal overflow, overlapping or clipped text, tiny fonts, low contrast (including dark mode), broken or empty images, missing alt text, insecure http:// assets, broken or placeholder links, undersized mobile call-to-action buttons, leftover merge tags and placeholders, missing preheader, title, or language, and email-hostile CSS. Returns a JSON pass, warn, or fail report and desktop and mobile PNG evidence screenshots. This card is a discovery document. The service is reached through the Apify MCP server or the Apify REST API listed in x-access; it does not expose a native A2A protocol endpoint.",
+  "supportedInterfaces": [
+    {
+      "url": "https://mcp.apify.com?tools=balmy_carving/html-email-visual-layout-qa-verifier",
+      "protocolBinding": "MCP-STREAMABLE-HTTP",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "https://api.apify.com/v2/actors/balmy_carving~html-email-visual-layout-qa-verifier/run-sync-get-dataset-items",
+      "protocolBinding": "APIFY-REST",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "balmy_carving",
+    "url": "https://apify.com/balmy_carving"
+  },
+  "version": "0.0.1",
+  "documentationUrl": "https://apify.com/balmy_carving/html-email-visual-layout-qa-verifier",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "securitySchemes": {
+    "apifyBearer": {
+      "httpAuthSecurityScheme": {
+        "scheme": "Bearer",
+        "description": "Apify API token, or a prepaid spend-capped token bought by an agent from Apify AGI. MCP clients can use Apify OAuth sign-in instead."
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "apifyBearer": {
+          "list": []
+        }
+      }
+    }
+  ],
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "check-html-email",
+      "name": "Check an HTML email",
+      "description": "Renders one HTML email or .eml newsletter in headless Chromium at desktop (600x900) and mobile (375x812) viewports and reports clipping, overflow, overlap, contrast, font-size, image, link, placeholder, and email-CSS problems, with the selector of each issue. Planned price: $0.04 per checked email (email-checked) plus the Actor start event.",
+      "tags": [
+        "email",
+        "newsletter",
+        "html-email",
+        "rendering",
+        "qa",
+        "verification"
+      ],
+      "examples": [
+        "{\"htmlText\": \"<!DOCTYPE html><html lang=\\\"en\\\">...</html>\"}",
+        "{\"fileBase64\": \"<base64-encoded .eml file>\", \"fileName\": \"newsletter.eml\", \"failOnWarnings\": true}"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ],
+  "x-a2aCardNote": "Field names follow the A2A Agent Card JSON (camelCase). supportedInterfaces entries use non-core protocolBinding values because the callable endpoints are MCP and Apify REST, not A2A JSONRPC, GRPC, or HTTP+JSON. The current A2A well-known path is /.well-known/agent-card.json; this file is also copied there.",
+  "x-access": {
+    "apifyStore": "https://apify.com/balmy_carving/html-email-visual-layout-qa-verifier",
+    "mcp": {
+      "url": "https://mcp.apify.com?tools=balmy_carving/html-email-visual-layout-qa-verifier",
+      "transport": "streamable-http",
+      "toolName": "balmy_carving--html-email-visual-layout-qa-verifier",
+      "auth": "Apify OAuth sign-in, or Authorization: Bearer <Apify API token or Apify AGI prepaid token>"
+    },
+    "rest": {
+      "method": "POST",
+      "url": "https://api.apify.com/v2/actors/balmy_carving~html-email-visual-layout-qa-verifier/run-sync-get-dataset-items",
+      "auth": "Authorization: Bearer <Apify API token or Apify AGI prepaid token>",
+      "body": "The Actor input JSON"
+    }
+  },
+  "x-pricing": {
+    "model": "pay-per-event",
+    "currency": "USD",
+    "platformCostsIncluded": true,
+    "events": [
+      {
+        "event": "email-checked",
+        "priceUsd": 0.04,
+        "when": "Once per checked email, after the report is saved."
+      },
+      {
+        "event": "apify-actor-start",
+        "priceUsd": 0.00005,
+        "when": "When the Actor starts (once for up to 1 GB of memory, then once per GB)."
+      }
+    ],
+    "notChargedPerFile": [
+      "Invalid run input, including oversized htmlText (over 2 MB) or fileBase64 (over 5 MB decoded) (run fails before a report is written and before charging)",
+      "Rejected URL, including SSRF-guard rejections, or failed download, including unreachable URLs and HTTP 404 (run fails before a report is written and before charging)",
+      "Exception: an unreadable email (EMAIL_UNREADABLE) returns a saved report and IS charged the email-checked event."
+    ],
+    "pricingUrl": "https://apify.com/balmy_carving/html-email-visual-layout-qa-verifier/pricing"
+  },
+  "x-inputSchema": {
+    "type": "object",
+    "description": "Provide exactly one of htmlText, fileBase64, or url.",
+    "properties": {
+      "htmlText": {
+        "type": "string",
+        "description": "Inline HTML email or raw .eml source. Max 2 MB."
+      },
+      "fileBase64": {
+        "type": "string",
+        "description": "Base64-encoded .html or .eml file. Max 5 MB decoded."
+      },
+      "url": {
+        "type": "string",
+        "description": "Public HTTPS URL of one HTML email or .eml file. Max 5 MB. Non-HTTPS, private, loopback, link-local, and metadata addresses are rejected."
+      },
+      "fileName": {
+        "type": "string",
+        "description": "Optional original file name. A .eml suffix forces MIME parsing."
+      },
+      "minFontPx": {
+        "type": "number",
+        "description": "Visible text smaller than this size emits EMAIL_FONT_TINY.",
+        "default": 12
+      },
+      "gmailClipLimitBytes": {
+        "type": "integer",
+        "description": "Gmail clip limit in bytes. A warning is emitted at 88% of the limit.",
+        "default": 102400
+      },
+      "checkDarkMode": {
+        "type": "boolean",
+        "description": "If true, also measure WCAG contrast under prefers-color-scheme: dark.",
+        "default": true
+      },
+      "failOnWarnings": {
+        "type": "boolean",
+        "description": "If true, any warning makes the verdict fail.",
+        "default": false
+      },
+      "captureScreenshots": {
+        "type": "boolean",
+        "description": "If true, save desktop.png and mobile.png evidence to the key-value store.",
+        "default": true
+      }
+    },
+    "required": [],
+    "oneOf": [
+      {
+        "required": [
+          "htmlText"
+        ]
+      },
+      {
+        "required": [
+          "fileBase64"
+        ]
+      },
+      {
+        "required": [
+          "url"
+        ]
+      }
+    ]
+  },
+  "x-outputSchema": {
+    "type": "object",
+    "description": "One dataset item per checked email. The same JSON is stored as the OUTPUT key-value record. PNG evidence is stored as desktop.png and mobile.png.",
+    "properties": {
+      "schemaVersion": {
+        "type": "string"
+      },
+      "actorVersion": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "warn",
+          "fail"
+        ]
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "htmlBytes": {
+            "type": "integer"
+          },
+          "gmailClipLimitBytes": {
+            "type": "integer"
+          },
+          "errorCount": {
+            "type": "integer"
+          },
+          "warningCount": {
+            "type": "integer"
+          },
+          "issueCount": {
+            "type": "integer"
+          },
+          "viewportsChecked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "darkModeChecked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "EMAIL_UNREADABLE",
+                "EMAIL_GMAIL_CLIP_RISK",
+                "EMAIL_HORIZONTAL_OVERFLOW",
+                "EMAIL_TEXT_OVERLAP",
+                "EMAIL_TEXT_CLIPPED",
+                "EMAIL_UNSUPPORTED_CSS",
+                "EMAIL_IMAGE_MISSING_ALT",
+                "EMAIL_IMAGE_BROKEN_OR_EMPTY",
+                "EMAIL_INSECURE_HTTP_ASSET",
+                "EMAIL_BROKEN_OR_PLACEHOLDER_LINK",
+                "EMAIL_CTA_TOO_SMALL",
+                "EMAIL_FONT_TINY",
+                "EMAIL_LOW_CONTRAST",
+                "EMAIL_PLACEHOLDER_LEFT",
+                "EMAIL_MISSING_PREHEADER"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning"
+              ]
+            },
+            "viewport": {
+              "type": "string"
+            },
+            "selector": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "elements": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "bbox": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "evidence": {
+        "type": "object",
+        "properties": {
+          "desktopScreenshotKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobileScreenshotKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "runId": {
+        "type": "string"
+      }
+    }
+  },
+  "x-officeQaSuite": {
+    "description": "Companion to an Office QA Suite of hosted checkers that return the same style of pass/warn/fail report.",
+    "members": [
+      {
+        "format": "xlsx / pdf",
+        "name": "Spreadsheet & PDF QA Verifier",
+        "store": "https://apify.com/balmy_carving/spreadsheet-pdf-qa-verifier",
+        "mcp": "https://mcp.apify.com?tools=balmy_carving/spreadsheet-pdf-qa-verifier"
+      },
+      {
+        "format": "pptx",
+        "name": "PowerPoint Visual & Layout QA Verifier",
+        "store": "https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier",
+        "mcp": "https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier"
+      },
+      {
+        "format": "docx",
+        "name": "Word Visual & Layout QA Verifier",
+        "store": "https://apify.com/balmy_carving/docx-visual-layout-qa-verifier",
+        "mcp": "https://mcp.apify.com?tools=balmy_carving/docx-visual-layout-qa-verifier"
+      },
+      {
+        "format": "svg / html / png chart",
+        "name": "Chart & SVG Visual Layout QA Checker",
+        "store": "https://apify.com/balmy_carving/chart-svg-visual-layout-qa-verifier",
+        "mcp": "https://mcp.apify.com?tools=balmy_carving/chart-svg-visual-layout-qa-verifier"
+      }
+    ]
+  }
+}

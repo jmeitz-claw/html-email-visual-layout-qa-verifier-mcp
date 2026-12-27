@@ -1,0 +1,60 @@
+# HTML Email & Newsletter Rendering QA Checker
+
+> Checks one HTML email or .eml newsletter for rendering and pre-send problems and returns a JSON pass/warn/fail report plus desktop and mobile PNG evidence screenshots. Runs on Apify. Planned pay-per-event price: $0.04 per checked email, plus a $0.00005 Actor start event at up to 1 GB of memory. Platform costs included.
+
+## Office QA Suite
+
+- Spreadsheets and PDFs: https://apify.com/balmy_carving/spreadsheet-pdf-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/spreadsheet-pdf-qa-verifier)
+- PowerPoint (.pptx): https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier)
+- Word (.docx): https://apify.com/balmy_carving/docx-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/docx-visual-layout-qa-verifier)
+- Charts (SVG, HTML, PNG): https://apify.com/balmy_carving/chart-svg-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/chart-svg-visual-layout-qa-verifier)
+- HTML email and newsletters: https://apify.com/balmy_carving/html-email-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/html-email-visual-layout-qa-verifier)
+
+## What it checks
+
+- Gmail clipping risk, horizontal overflow at desktop (600x900) and mobile (375x812), overlapping text, and clipped text.
+- Tiny fonts, low contrast (including dark mode), broken or empty images, missing alt text, insecure http:// assets, broken or placeholder links, and undersized mobile call-to-action buttons.
+- Leftover merge tags and placeholders, missing preheader, title, or language, email-hostile CSS (flex, grid, fixed or sticky positioning, script, media, form, iframe, @import), and unreadable input.
+- One email per run. Report only; the Actor does not edit or send the email.
+- Not checked: spam-filter scoring, deliverability, link destinations, client-specific rendering engines such as Outlook's Word engine, and whether remote images are reachable.
+
+## How to call it
+
+- MCP (Streamable HTTP): https://mcp.apify.com?tools=balmy_carving/html-email-visual-layout-qa-verifier
+- MCP tool name: balmy_carving--html-email-visual-layout-qa-verifier
+- MCP auth: Apify OAuth, or header "Authorization: Bearer <Apify API token>". Agents without an Apify account can buy a prepaid, spend-capped token from Apify AGI (https://agi.apify.com) and send it the same way.
+- REST: POST https://api.apify.com/v2/actors/balmy_carving~html-email-visual-layout-qa-verifier/run-sync-get-dataset-items with the input JSON as the body and the same Authorization header. Returns the dataset items.
+- After an MCP tool call, read the report with get-dataset-items (dataset ID from the result) or the OUTPUT key-value record. PNG evidence: desktop.png and mobile.png.
+
+## Input
+
+Exactly one of:
+- htmlText: inline HTML email or raw .eml source (max 2 MB)
+- fileBase64: base64 .html or .eml file (max 5 MB decoded)
+- url: public https URL of an HTML email or .eml file (max 5 MB)
+
+Optional: fileName (.eml suffix forces MIME parsing), minFontPx (default 12), gmailClipLimitBytes (default 102400), checkDarkMode (default true), failOnWarnings (default false), captureScreenshots (default true).
+
+## Output
+
+One JSON item: schemaVersion, actorVersion, status (pass | warn | fail), summary {htmlBytes, gmailClipLimitBytes, errorCount, warningCount, issueCount, viewportsChecked, darkModeChecked}, issues [{code, severity, viewport, selector, message, elements, bbox}], evidence {desktopScreenshotKey, mobileScreenshotKey}, runId.
+
+A status of "fail" means the email failed verification; the run itself succeeded if a report was produced.
+
+## Issue codes
+
+- Errors: EMAIL_UNREADABLE, EMAIL_HORIZONTAL_OVERFLOW, EMAIL_TEXT_OVERLAP, EMAIL_TEXT_CLIPPED, EMAIL_IMAGE_BROKEN_OR_EMPTY, EMAIL_BROKEN_OR_PLACEHOLDER_LINK, EMAIL_PLACEHOLDER_LEFT.
+- Error or warning: EMAIL_GMAIL_CLIP_RISK (error above the clip limit, warning at 88% of it).
+- Warnings: EMAIL_UNSUPPORTED_CSS, EMAIL_IMAGE_MISSING_ALT, EMAIL_INSECURE_HTTP_ASSET, EMAIL_CTA_TOO_SMALL, EMAIL_FONT_TINY, EMAIL_LOW_CONTRAST, EMAIL_MISSING_PREHEADER.
+
+## Billing notes
+
+- Charged after the report is saved. No additional dataset-item charge.
+- No email-checked charge for invalid run input (including oversized htmlText or fileBase64), rejected URLs (including SSRF-guard rejections), or failed downloads (including HTTP 404).
+- The automatic Actor start event is separate and can apply to failed runs.
+- A checked email with rendering problems is charged. An EMAIL_UNREADABLE report is saved and is also charged email-checked.
+
+## Links
+
+- Store listing: https://apify.com/balmy_carving/html-email-visual-layout-qa-verifier
+- Pricing: https://apify.com/balmy_carving/html-email-visual-layout-qa-verifier/pricing
